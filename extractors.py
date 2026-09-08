@@ -181,6 +181,35 @@ def group_loose(blocks):
 
     return out
 
+def extract_group(group, index):
+   heading = group['heading'].get_text(' ')
+
+   image_src = ''
+   image_alt = ''
+   body = []
+   bullets = []
+
+   for el in group['rest']:
+      if el.name == 'div' and 'elem' in (el.get('class') or []):
+         img = el.find('img')
+         if img:
+            image_src = img.get('src', '')
+            image_alt - img.get('alt', '')
+      elif el.name == 'p':
+         body.append(el.get_text(' ', strip=True))
+      elif el.name == 'ul':
+         for li in el.find_all('li'):
+            bullets.append(li.get_text(' ', strip=True))
+   return {
+        '_component': 'page-sections/features/feature-split',
+        'heading': heading,
+        'subtext': '\n\n'.join(body),
+        'imageSource': image_src,
+        'imageAlt': image_alt,
+        'reverse': index % 2 == 1,
+        '_bullets': bullets,
+    }
+
 def split_into_groups(divider):
    groups = []
    current = None
@@ -191,6 +220,8 @@ def split_into_groups(divider):
          groups.append(current)
       elif current is not None:
          current['rest'].append(child)
+
+   return groups
 
 
     
