@@ -1,3 +1,5 @@
+"""Convert a legacy TNT site backup into an Astro site."""
+
 import glob
 from bs4 import BeautifulSoup
 
@@ -9,8 +11,13 @@ from extractors import (
     extract_page_divider,
     group_loose,
 )
+from emit import emit_page
+from scaffold import scaffold_site
 
-BACKUPS = r'C:\Users\prest\OneDrive\Desktop\TNTDENTAL\TNT2ASTRO\bridgerortho-backup'
+ROOT = r'C:\Users\prest\OneDrive\Desktop\TNTDENTAL\TNT2ASTRO'
+BASE = ROOT + r'\astro-component-base'
+BACKUPS = ROOT + r'\bridgerortho-backup'
+OUT = ROOT + r'\output\bridgerortho'
 
 EXTRACTORS = {
     'why': extract_why,
@@ -51,12 +58,16 @@ def convert_page(path, page_name):
     return sections
 
 
+scaffold_site(BASE, BACKUPS, OUT)
+pages_dir = OUT + r'\src\content\pages'
+
 for path in glob.glob(BACKUPS + r'\*.html'):
     page_name = path.split('\\')[-1]
     sections = convert_page(path, page_name)
 
-    print(f"\n{page_name}  ({len(sections)} sections)")
-    for s in sections:
-        name = s['_component'].split('/')[-1]
-        label = s.get('heading') or s.get('eyebrow') or ''
-        print(f"   {name:18} {label[:55]}")
+    if not sections:
+        print('skipped', page_name)
+        continue
+
+    emit_page(sections, page_name, pages_dir)
+    print(f'{page_name:40} {len(sections)} sections')
