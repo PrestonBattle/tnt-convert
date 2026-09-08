@@ -22,3 +22,12 @@ def rewrite_link(href):
     return '/' + href[:-5] + '/'
 
   return href  
+
+def rewrite_image_path(src):
+    
+    if not src:
+        return ''
+    if src.startswith('http'):
+        return src                          
+    filename = src.rsplit('/', 1)[-1]       
+    return '/src/assets/images/' + filename

@@ -1,40 +1,62 @@
 import glob
 from bs4 import BeautifulSoup
 
-from walk import walk, candidates, candidate_pages
-from extractors import extract_page_header, extract_more_to_explore, group_loose
+from walk import walk
+from extractors import (
+    extract_page_header,
+    extract_more_to_explore,
+    extract_why,
+    extract_page_divider,
+    group_loose,
+)
 
 BACKUPS = r'C:\Users\prest\OneDrive\Desktop\TNTDENTAL\TNT2ASTRO\bridgerortho-backup'
 
-for path in glob.glob(BACKUPS + r'\*.html'):
-    page_name = path.split('\\')[-1]
+EXTRACTORS = {
+    'why': extract_why,
+    'more-to-explore': extract_more_to_explore,
+    'page-divider': extract_page_divider,
+}
 
+
+def convert_page(path, page_name):
+    """Return a list of section dicts for one legacy page."""
     html = open(path, encoding='utf-8', errors='replace').read()
     soup = BeautifulSoup(html, 'lxml')
 
     main = soup.find('main')
     if main is None:
-        print('   no <main>', page_name)
-        continue
+        return []
 
     blocks = walk(main, page_name)
-    header = extract_page_header(blocks)
+    sections = [extract_page_header(blocks)]
     blocks = group_loose(blocks)
 
-    print(page_name)
-    print('   header  :', header['heading'], '|', header['eyebrow'])
-
     for b in blocks:
-        if b.get('label') == 'more-to-explore':
-            cta = extract_more_to_explore(b['el'])
-            print(f"   cta     : {cta['heading']} ({len(cta['buttonSections'])} buttons)")
-            for btn in cta['buttonSections']:
-                print('      ', btn['variant'], btn['text'], '->', btn['link'])
+        if '_component' in b:
+            sections.append(b)
+            continue
 
-        elif b.get('_component', '').endswith('custom-section'):
-            text = b['contentSections'][0]['text']
-            print(f"   prose   : {len(text)} chars")
-            print('      ', text[:80].replace('\n', ' / '))
+        fn = EXTRACTORS.get(b['label'])
+        if fn is None:
+            print('      unhandled:', b['label'])
+            continue
 
+        result = fn(b['el'])
+        if isinstance(result, list):
+            sections.extend(result)
         else:
-            print('   block   :', b.get('label'))
+            sections.append(result)
+
+    return sections
+
+
+for path in glob.glob(BACKUPS + r'\*.html'):
+    page_name = path.split('\\')[-1]
+    sections = convert_page(path, page_name)
+
+    print(f"\n{page_name}  ({len(sections)} sections)")
+    for s in sections:
+        name = s['_component'].split('/')[-1]
+        label = s.get('heading') or s.get('eyebrow') or ''
+        print(f"   {name:18} {label[:55]}")

@@ -1,4 +1,4 @@
-from helpers import rewrite_link, to_markdown
+from helpers import rewrite_link, to_markdown, rewrite_image_path
 """
 Function: extract_page_headers
 Author: Preston Battle
@@ -42,7 +42,7 @@ def extract_page_header(blocks):
 }
 
   if image_src:
-    section['imageSource'] = image_src
+    section['imageSource'] = rewrite_image_path(image_src)
     section['imageAlt'] = image_alt
 
   return section 
@@ -181,8 +181,12 @@ def group_loose(blocks):
 
     return out
 
+def extract_page_divider(el):
+    groups = split_into_groups(el)
+    return [extract_group(g, i) for i, g in enumerate(groups)]
+
 def extract_group(group, index):
-   heading = group['heading'].get_text(' ')
+   heading = group['heading'].get_text(' ', strip=True)
 
    image_src = ''
    image_alt = ''
@@ -194,7 +198,7 @@ def extract_group(group, index):
          img = el.find('img')
          if img:
             image_src = img.get('src', '')
-            image_alt - img.get('alt', '')
+            image_alt = img.get('alt', '')
       elif el.name == 'p':
          body.append(el.get_text(' ', strip=True))
       elif el.name == 'ul':
@@ -204,7 +208,7 @@ def extract_group(group, index):
         '_component': 'page-sections/features/feature-split',
         'heading': heading,
         'subtext': '\n\n'.join(body),
-        'imageSource': image_src,
+        'imageSource': rewrite_image_path(image_src),
         'imageAlt': image_alt,
         'reverse': index % 2 == 1,
         '_bullets': bullets,
