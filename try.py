@@ -1,8 +1,8 @@
 """Convert a legacy TNT site backup into an Astro site."""
 
 import glob
+
 from bs4 import BeautifulSoup
-from theme import extract_theme, extract_fonts, write_theme
 
 from walk import walk
 from extractors import (
@@ -14,6 +14,7 @@ from extractors import (
 )
 from emit import emit_page
 from scaffold import scaffold_site
+from theme import extract_theme, extract_fonts, write_theme
 
 ROOT = r'C:\Users\prest\OneDrive\Desktop\TNTDENTAL\TNT2ASTRO'
 BASE = ROOT + r'\astro-component-base'
@@ -59,14 +60,21 @@ def convert_page(path, page_name):
     return sections
 
 
+def site_css(backup_dir):
+    """Every stylesheet in the backup, concatenated."""
+    css = ''
+    for f in sorted(glob.glob(backup_dir + r'\*.css')):
+        css += open(f, encoding='utf-8', errors='replace').read() + '\n'
+    return css
+
+
 scaffold_site(BASE, BACKUPS, OUT)
 
-css = ''
-for f in sorted(glob.glob(BACKUPS + r'\*.css')):
-    css += open(f, encoding='utf-8', errors='replace').read() + '\n'
-html = open(BACKUPS + r'\index.html', encoding='utf-8', errors='replace').read()
+css = site_css(BACKUPS)
+index_html = open(BACKUPS + r'\index.html', encoding='utf-8', errors='replace').read()
+theme_path = write_theme(extract_theme(css), extract_fonts(index_html, css), OUT)
+print('wrote', theme_path)
 
-write_theme(extract_theme(css), extract_fonts(html, css), OUT)
 pages_dir = OUT + r'\src\content\pages'
 
 for path in glob.glob(BACKUPS + r'\*.html'):
