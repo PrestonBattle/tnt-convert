@@ -2,6 +2,7 @@
 
 import glob
 from bs4 import BeautifulSoup
+from theme import extract_theme, extract_fonts, write_theme
 
 from walk import walk
 from extractors import (
@@ -59,6 +60,13 @@ def convert_page(path, page_name):
 
 
 scaffold_site(BASE, BACKUPS, OUT)
+
+css = ''
+for f in sorted(glob.glob(BACKUPS + r'\*.css')):
+    css += open(f, encoding='utf-8', errors='replace').read() + '\n'
+html = open(BACKUPS + r'\index.html', encoding='utf-8', errors='replace').read()
+
+write_theme(extract_theme(css), extract_fonts(html, css), OUT)
 pages_dir = OUT + r'\src\content\pages'
 
 for path in glob.glob(BACKUPS + r'\*.html'):
