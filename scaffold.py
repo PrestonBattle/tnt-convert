@@ -4,6 +4,17 @@ bring the legacy images across, and wire up the per-site stylesheet."""
 import shutil
 from pathlib import Path
 
+DEMO_PAGES = ['why.md', 'blog.md', 'search.md']
+
+def remove_demo_content(out_dir):
+    
+    pages = Path(out_dir) / 'src' / 'content' / 'pages'
+
+    for name in DEMO_PAGES:
+        f = pages / name
+        if f.exists():
+            f.unlink()
+            print('removed', name)
 
 def scaffold_site(base_dir, backup_dir, out_dir):
     """Create out_dir from the base, then copy in the legacy images."""
@@ -20,6 +31,7 @@ def scaffold_site(base_dir, backup_dir, out_dir):
 
     copy_images(backup_dir, out_dir)
     add_site_import(out_dir)
+    remove_demo_content(out_dir)
     return out_dir
 
 
