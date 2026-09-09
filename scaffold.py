@@ -24,7 +24,7 @@ def scaffold_site(base_dir, backup_dir, out_dir):
 
 
 def copy_images(backup_dir, out_dir):
-    """Legacy assets/images/* -> src/assets/images/*"""
+    
     src = Path(backup_dir) / 'assets' / 'images'
     dst = Path(out_dir) / 'src' / 'assets' / 'images'
 
@@ -40,9 +40,22 @@ def copy_images(backup_dir, out_dir):
             count += 1
     print(f'copied {count} images')
 
+def copy_logo(backup_dir, out_dir, filename):
+    
+    src = Path(backup_dir) / 'assets' / 'images' / filename
+    dst = Path(out_dir) / 'public' / 'images' / filename
+
+    if not src.exists():
+        print('logo not found:', src)
+        return
+
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(src, dst)
+    print('copied logo', filename)
+
 
 def add_site_import(out_dir):
-    """Make sure style.pcss imports our per-site overrides, last."""
+    
     style = Path(out_dir) / 'src' / 'styles' / 'style.pcss'
 
     if not style.exists():

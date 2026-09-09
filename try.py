@@ -1,6 +1,7 @@
 """Convert a legacy TNT site backup into an Astro site."""
 
 import glob
+import sys
 
 from bs4 import BeautifulSoup
 
@@ -13,13 +14,16 @@ from extractors import (
     group_loose,
 )
 from emit import emit_page
-from scaffold import scaffold_site
+from scaffold import scaffold_site, copy_logo
 from theme import extract_theme, extract_fonts, write_theme
+from chrome import extract_nav, write_chrome
 
 ROOT = r'C:\Users\prest\OneDrive\Desktop\TNTDENTAL\TNT2ASTRO'
+SITE = sys.argv[1] if len(sys.argv) > 1 else 'bridgerortho'
+
 BASE = ROOT + r'\astro-component-base'
-BACKUPS = ROOT + r'\bridgerortho-backup'
-OUT = ROOT + r'\output\bridgerortho'
+BACKUPS = ROOT + '\\' + SITE + '-backup'
+OUT = ROOT + r'\output' + '\\' + SITE
 
 EXTRACTORS = {
     'why': extract_why,
@@ -68,13 +72,27 @@ def site_css(backup_dir):
     return css
 
 
+print(f'=== {SITE}')
 scaffold_site(BASE, BACKUPS, OUT)
 
-css = site_css(BACKUPS)
 index_html = open(BACKUPS + r'\index.html', encoding='utf-8', errors='replace').read()
-theme_path = write_theme(extract_theme(css), extract_fonts(index_html, css), OUT)
-print('wrote', theme_path)
+index_soup = BeautifulSoup(index_html, 'lxml')
 
+# theme: colors and fonts
+css = site_css(BACKUPS)
+write_theme(extract_theme(css), extract_fonts(index_html, css), OUT)
+print('wrote _site.pcss')
+
+# chrome: navigation and logo
+nav = extract_nav(index_soup)
+if nav:
+    write_chrome(nav, OUT)
+    logo_file = nav['logoSource'].rsplit('/', 1)[-1]
+    if logo_file:
+        copy_logo(BACKUPS, OUT, logo_file)
+    print('wrote mainNav.json')
+
+# pages
 pages_dir = OUT + r'\src\content\pages'
 
 for path in glob.glob(BACKUPS + r'\*.html'):

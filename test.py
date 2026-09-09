@@ -2,30 +2,14 @@ import glob
 import os
 from theme import extract_theme, extract_fonts
 
+from bs4 import BeautifulSoup
+from chrome import extract_nav
+import json
+
 ROOT = r'C:\Users\prest\OneDrive\Desktop\TNTDENTAL\TNT2ASTRO'
 
-for folder in sorted(glob.glob(ROOT + r'\*-backup')):
-    site = os.path.basename(folder)
+html = open(r'C:\Users\prest\OneDrive\Desktop\TNTDENTAL\TNT2ASTRO\bridgerortho-backup\index.html', encoding='utf-8', errors='replace').read()
+soup = BeautifulSoup(html, 'lxml')
 
-    css = ''
-    for f in sorted(glob.glob(os.path.join(folder, '*.css'))):
-        css += open(f, encoding='utf-8', errors='replace').read() + '\n'
-    if not css:
-        print(site, '- no css found')
-        continue
-
-    html_path = os.path.join(folder, 'index.html')
-    if not os.path.exists(html_path):
-        print(site, '- no index.html')
-        continue
-    html = open(html_path, encoding='utf-8', errors='replace').read()
-
-    theme = extract_theme(css)
-    fonts = extract_fonts(html, css)
-
-    print(f'\n=== {site}')
-    print('   brand    :', theme['brand'])
-    print('   accent   :', theme['accent'])
-    print('   body     :', fonts['body'][:60])
-    print('   headings :', fonts['headings'][:60])
-    print('   link     :', fonts['link'][:70])
+footer = soup.find('footer') or soup.find(id='fo-contents')
+print(footer.prettify()[:2500])

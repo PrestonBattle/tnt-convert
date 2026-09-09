@@ -12,16 +12,21 @@ def to_markdown(el):
     return el.get_text(' ', strip=True)
 
 def rewrite_link(href):
-  if not href:
-    return ''
+    if not href:
+        return ''
 
-  if href.startswith(('http', 'mailto:', 'tel:', '#')):
-    return href
+    if href.startswith(('http', 'mailto:', 'tel:', '#')):
+        return href
 
-  if href.endswith('.html'):
-    return '/' + href[:-5] + '/'
+    fragment = ''
+    if '#' in href:
+        href, fragment = href.split('#', 1)
+        fragment = '#' + fragment
 
-  return href  
+    if href.endswith('.html'):
+        return '/' + href[:-5] + '/' + fragment
+
+    return href + fragment
 
 def rewrite_image_path(src):
     
