@@ -50,7 +50,7 @@ def add_site_import(out_dir):
         return
 
     text = style.read_text(encoding='utf-8')
-    line = '@import url("_site.pcss");'
+    line = '@import "_site.pcss";'
 
     if line not in text:
         style.write_text(text.rstrip() + '\n' + line + '\n', encoding='utf-8')

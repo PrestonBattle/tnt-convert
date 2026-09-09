@@ -131,7 +131,7 @@ def write_theme(theme, fonts, out_dir):
         lines.append(f'  --font-headings: {fonts["headings"]};')
     lines.append('}\n')
 
-    lines.append(':where([data-theme="default"]) {')
+    lines.append('[data-theme="default"] {')
     lines.append(f'  --color-brand: {theme["brand"]};')
     lines.append(f'  --color-brand-muted: {theme["accent"]};')
     lines.append(f'  --color-link: {theme["brand"]};')
