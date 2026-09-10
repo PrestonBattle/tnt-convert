@@ -1,4 +1,4 @@
-"""Convert a legacy TNT site backup into an Astro site."""
+
 
 import glob
 import sys
@@ -33,7 +33,7 @@ EXTRACTORS = {
 
 
 def convert_page(path, page_name):
-    """Return a list of section dicts for one legacy page."""
+   
     html = open(path, encoding='utf-8', errors='replace').read()
     soup = BeautifulSoup(html, 'lxml')
 
@@ -65,7 +65,7 @@ def convert_page(path, page_name):
 
 
 def site_css(backup_dir):
-    """Every stylesheet in the backup, concatenated."""
+    
     css = ''
     for f in sorted(glob.glob(backup_dir + r'\*.css')):
         css += open(f, encoding='utf-8', errors='replace').read() + '\n'
@@ -78,12 +78,12 @@ scaffold_site(BASE, BACKUPS, OUT)
 index_html = open(BACKUPS + r'\index.html', encoding='utf-8', errors='replace').read()
 index_soup = BeautifulSoup(index_html, 'lxml')
 
-# theme: colors and fonts
+
 css = site_css(BACKUPS)
 write_theme(extract_theme(css), extract_fonts(index_html, css), OUT)
 print('wrote _site.pcss')
 
-# chrome: navigation and logo
+
 nav = extract_nav(index_soup)
 if nav:
     write_chrome(nav, OUT)
@@ -92,7 +92,7 @@ if nav:
         copy_logo(BACKUPS, OUT, logo_file)
     print('wrote mainNav.json')
 
-# pages
+
 pages_dir = OUT + r'\src\content\pages'
 
 for path in glob.glob(BACKUPS + r'\*.html'):

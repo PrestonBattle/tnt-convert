@@ -1,4 +1,3 @@
-"""Walk a legacy TNT page and return its content blocks in document order."""
 
 from collections import Counter
 
@@ -11,11 +10,7 @@ candidate_pages = {}
 
 
 def walk(element, page_name, found=None):
-    """Return a flat list of blocks: {'label', 'tag', 'id', 'el'}.
-
-    Known blocks stop the descent. Content tags are labelled 'loose'.
-    Unrecognized containers are recursed into.
-    """
+   
     if found is None:
         found = []
 

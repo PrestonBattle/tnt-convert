@@ -1,5 +1,4 @@
-"""Extract a legacy site's brand colors and fonts, and write them as
-CSS custom property overrides for the Astro base."""
+
 
 import re
 from collections import Counter
@@ -8,7 +7,6 @@ from pathlib import Path
 SOCIAL = {'#4d70a8', '#3b5998', '#dc4e41', '#1da1f2', '#ff0000', '#dd0000',
           '#5897fb', '#25d366', '#e60023', '#0077b5'}
 
-# Icon fonts, never a site's text font.
 ICON_FONTS = {'fontello', 'icomoon', 'fontawesome', 'font awesome', 'glyphicons'}
 
 
@@ -93,7 +91,7 @@ def fonts_from_link(html_text):
 
 
 def font_rule(css_text, selector):
-    """First font-family declared for a selector, ignoring icon fonts."""
+    
     pattern = selector + r'\b[^{]*\{[^}]*?font-family\s*:\s*([^;}]+)'
     for m in re.finditer(pattern, css_text, re.I):
         stack = m.group(1).strip()
@@ -109,7 +107,6 @@ def extract_fonts(html_text, css_text):
     body = font_rule(css_text, 'body')
     headings = font_rule(css_text, 'h1') or font_rule(css_text, 'h2')
 
-    # Fall back to whatever the Google Fonts link loads.
     if not body and names:
         body = f'"{names[0]}", sans-serif'
     if not headings:
@@ -119,7 +116,7 @@ def extract_fonts(html_text, css_text):
 
 
 def write_theme(theme, fonts, out_dir):
-    """Write _site.pcss into the scaffolded site."""
+    
     lines = []
     if fonts.get('link'):
         lines.append(f'@import url("{fonts["link"]}");\n')
